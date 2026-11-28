@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12162b">
+  <meta name="description" content="Gestão de clientes, ligações, agendamentos e vendas">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <script src="js/boot.js"></script>
+  <title>CONEXÃO ODRES 9</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+<button id="btnTema" type="button" onclick="alternarTema()" aria-label="Alternar modo claro e escuro">🌙 Modo escuro</button>
+
+<header>
+  <img class="logo-principal" src="assets/logo.png" alt="Logo principal">
+  <div class="cabecalho-texto">
+    <h2>CONEXÃO ODRES 9</h2>
+    Gestão de clientes, ligações, agendamentos e vendas
+  </div>
+</header>
+
+<main id="mMain">
+
+  <!-- LOGIN / CADASTRO -->
+  <section id="login" class="box">
+    <h2>Acesso ao sistema</h2>
+
+    <div class="auth-tabs" role="tablist">
+      <button type="button" id="tabEntrar" class="auth-tab ativo" role="tab" aria-selected="true"
+        onclick="mostrarAuth('entrar')">Entrar</button>
+      <button type="button" id="tabCadastro" class="auth-tab" role="tab" aria-selected="false"
+        onclick="mostrarAuth('cadastro')">Criar conta</button>
+    </div>
+
+    <!-- Entrar -->
+    <div id="authEntrar" class="auth-painel" role="tabpanel">
+      <label for="username">Login</label>
+      <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false">
+
+      <label for="password">Senha</label>
+      <input id="password" type="password" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') entrar()">
+
+      <button id="btnEntrar" type="button" onclick="entrar()">ENTRAR</button>
+      <button class="secondary" type="button" onclick="mostrarRedefinicao()">ESQUECI MINHA SENHA</button>
+
+      <p id="erroLogin" class="mensagem"></p>
+
+      <div id="redefinicao" class="box hidden">
+        <h3>Redefinir senha com CPF</h3>
+
+        <label for="resetLogin">Login</label>
+        <input id="resetLogin" autocapitalize="none" spellcheck="false">
+
+        <label for="resetCpf">CPF</label>
+        <input id="resetCpf" maxlength="14" inputmode="numeric" placeholder="000.000.000-00">
+
+        <label for="resetSenha">Nova senha</label>
+        <input id="resetSenha" type="password" autocomplete="new-password">
+
+        <label for="resetConfirmar">Confirmar nova senha</label>
+        <input id="resetConfirmar" type="password" autocomplete="new-password">
+
+        <button class="success" type="button" onclick="redefinirSenha()">REDEFINIR SENHA</button>
+        <button class="secondary" type="button" onclick="ocultarRedefinicao()">CANCELAR</button>
+
+        <p id="msgReset" class="mensagem"></p>
+      </div>
+    </div>
+
+    <!-- Criar conta -->
+    <div id="authCadastro" class="auth-painel hidden" role="tabpanel">
+      <p class="info">Preencha seus dados. Seu acesso será liberado depois da aprovação de um gerente ou supervisor.</p>
+
+      <label for="cadNome">Nome completo</label>
+      <input id="cadNome" autocomplete="name" maxlength="80">
+
+      <label for="cadLogin">Login</label>
+      <input id="cadLogin" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40">
+
+      <label for="cadCpf">CPF</label>
+      <input id="cadCpf" maxlength="14" inputmode="numeric" placeholder="000.000.000-00">
+
+      <label for="cadLoja">Loja</label>
+      <select id="cadLoja"></select>
+
+      <label for="cadSenha">Senha</label>
+      <input id="cadSenha" type="password" autocomplete="new-password" maxlength="128"
+        oninput="atualizarForcaSenha(this.value)">
+      <div id="forcaSenha" class="forca-senha" data-nivel="0"><span></span></div>
+      <p class="auth-dica">Mínimo de 8 caracteres, com letras e números.</p>
+
+      <label for="cadConfirmar">Confirmar senha</label>
+      <input id="cadConfirmar" type="password" autocomplete="new-password" maxlength="128"
+        onkeydown="if(event.key==='Enter') cadastrarConta()">
+
+      <button id="btnCadastrarConta" class="success" type="button" onclick="cadastrarConta()">CRIAR CONTA</button>
+      <button class="secondary" type="button" onclick="mostrarAuth('entrar')">JÁ TENHO CONTA</button>
+
+      <p id="msgCadastroConta" class="mensagem"></p>
+    </div>
+  </section>
+
+  <!-- APLICAÇÃO -->
+  <section id="app" class="hidden">
+
+    <div class="box">
+      <div class="logo-sidebar">
+        <img src="assets/logo.png" alt="Logo principal">
+        <span>CONEXÃO<br>ODRES 9</span>
+      </div>
+      <strong id="identificacaoUsuario"></strong>
+
+      <div class="tabs">
+        <button onclick="abrirAba('painel')">Painel</button>
+        <button onclick="novoRegistro()">Nova ligação</button>
+        <button onclick="abrirRegistros()">Registros</button>
+        <button onclick="abrirMeuUsuario()">Meu usuário</button>
+        <button id="btnUsuarios" class="hidden" onclick="abrirUsuarios()">Usuários</button>
+        <button class="secondary" onclick="sair()">SAIR</button>
+      </div>
+    </div>
+
+    <!-- PAINEL -->
+    <section id="painel">
+      <div class="periodo-painel">
+        <div class="periodo-titulo">
+          <div>
+            <h3>Resumo diário</h3>
+            <p id="dataResumoDiario" class="info">Movimentação de hoje</p>
+          </div>
+          <span class="periodo-etiqueta">HOJE</span>
+        </div>
+        <div class="metrics">
+          <div class="metric">Ligações<strong id="totalLigacoes">0</strong></div>
+          <div class="metric">Agendamentos<strong id="totalAgendamentos">0</strong></div>
+          <div class="metric">Vendas<strong id="totalVendas">0</strong></div>
+          <div class="metric">Faturamento<strong id="totalFaturamento">R$ 0,00</strong></div>
+        </div>
+      </div>
+
+      <div class="periodo-painel">
+        <div class="periodo-titulo">
+          <div>
+            <h3>Resumo mensal</h3>
+            <p id="mesResumoMensal" class="info">Movimentação do mês atual</p>
+          </div>
+          <span class="periodo-etiqueta">MÊS</span>
+        </div>
+        <div class="metrics">
+          <div class="metric">Ligações<strong id="mensalLigacoes">0</strong></div>
+          <div class="metric">Agendamentos<strong id="mensalAgendamentos">0</strong></div>
+          <div class="metric">Vendas<strong id="mensalVendas">0</strong></div>
+          <div class="metric">Faturamento<strong id="mensalFaturamento">R$ 0,00</strong></div>
+        </div>
+      </div>
+
+      <div class="box painel-lojas" style="margin-top:16px">
+        <h3>Resumo diário por loja</h3>
+        <p class="info">Movimentação registrada hoje em cada unidade</p>
+        <div id="resumoLojasDiario" class="cards-lojas"></div>
+        <h3 style="margin-top:22px">Resumo mensal por loja</h3>
+        <p class="info">Movimentação acumulada no mês atual</p>
+        <div id="resumoLojasMensal" class="cards-lojas"></div>
+      </div>
+
+      <div class="box" style="margin-top:16px">
+        <div class="periodo-titulo">
+          <div>
+            <h3>Ranking por período</h3>
+            <p class="info">Escolha a data inicial e a data final para filtrar lojas e vendedores</p>
+          </div>
+          <div class="filtro-periodo-ranking">
+            <div>
+              <label for="dataInicialRanking">Data inicial</label>
+              <input type="date" id="dataInicialRanking" onchange="atualizarRankingsDiarios()">
+            </div>
+            <div>
+              <label for="dataFinalRanking">Data final</label>
+              <input type="date" id="dataFinalRanking" onchange="atualizarRankingsDiarios()">
+            </div>
+          </div>
+        </div>
+        <h3>Ranking de lojas</h3>
+        <div id="rankingLojas"></div>
+        <h3 style="margin-top:20px">Ranking de vendedores</h3>
+        <div id="ranking"></div>
+      </div>
+
+    </section>
+
+    <!-- FORMULÁRIO DE REGISTRO -->
+    <section id="cadastro" class="box hidden">
+      <h2 id="tituloCadastro">Nova ligação</h2>
+
+      <div id="avisoEdicaoRegistro" class="aviso hidden">
+        Você está editando um registro existente.
+      </div>
+
+      <div class="grid">
+        <div id="campoLoja">
+          <label>Loja</label>
+          <select id="loja"></select>
+        </div>
+
+        <div>
+          <label>Vendedor</label>
+          <input id="vendedor" placeholder="Nome do vendedor">
+        </div>
+
+        <div>
+          <label>Nome do cliente</label>
+          <input id="cliente" placeholder="Nome do cliente">
+        </div>
+
+        <div>
+          <label>Telefone</label>
+          <input id="telefone" type="tel" placeholder="(00) 00000-0000">
+        </div>
+
+        <div>
+          <label>Data da ligação</label>
+          <input id="dataLigacao" type="date">
+        </div>
+
+        <div>
+          <label>Horário da ligação</label>
+          <input id="horaLigacao" type="time">
+        </div>
+
+        <div>
+          <label>Processo do cliente</label>
+          <select id="processo">
+            <option value="Sem resposta">Sem resposta</option>
+            <option value="Não interessado">Não interessado</option>
+            <option value="Retornar contato">Retornar contato</option>
+            <option value="Agendamento realizado">Agendamento realizado</option>
+            <option value="Venda realizada">Venda realizada</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Comprou?</label>
+          <select id="comprou">
+            <option value="Não">Não</option>
+            <option value="Sim">Sim</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Data do agendamento</label>
+          <input id="dataAgendamento" type="date">
+        </div>
+
+        <div>
+          <label>Horário do agendamento</label>
+          <input id="horaAgendamento" type="time">
+        </div>
+
+        <div>
+          <label>Valor da venda (R$)</label>
+          <input id="valorVenda" type="number" min="0" step="0.01" value="0">
+        </div>
+      </div>
+
+      <label>Observações</label>
+      <textarea id="observacoes" rows="4"></textarea>
+
+      <button id="btnSalvarRegistro" class="success" onclick="salvarRegistro()">
+        SALVAR REGISTRO
+      </button>
+
+      <button id="btnCancelarRegistro" class="secondary hidden"
+        onclick="cancelarEdicaoRegistro()">CANCELAR EDIÇÃO</button>
+
+      <p id="msgCadastro"></p>
+    </section>
+
+    <!-- REGISTROS -->
+    <section id="registros" class="box hidden">
+      <h2>Registros comerciais</h2>
+
+      <div class="filtros">
+        <div>
+          <label>Nome do cliente</label>
+          <input id="filtroCliente" placeholder="Pesquisar cliente"
+            oninput="aplicarFiltros()">
+        </div>
+
+        <div>
+          <label>Vendedor</label>
+          <select id="filtroVendedor" onchange="aplicarFiltros()">
+            <option value="">Todos os vendedores</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Processo</label>
+          <select id="filtroProcesso" onchange="aplicarFiltros()">
+            <option value="">Todos os processos</option>
+            <option value="Agendou">Agendou</option>
+            <option value="Não tem interesse">Não tem interesse</option>
+            <option value="Comprou">Comprou</option>
+            <option value="Sem resposta">Sem resposta</option>
+            <option value="Retornar contato">Retornar contato</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Data inicial</label>
+          <input id="filtroDataInicial" type="date" onchange="aplicarFiltros()">
+        </div>
+
+        <div>
+          <label>Data final</label>
+          <input id="filtroDataFinal" type="date" onchange="aplicarFiltros()">
+        </div>
+
+        <div>
+          <label>Loja</label>
+          <select id="filtroLoja" onchange="aplicarFiltros()">
+            <option value="">Todas as lojas</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="secondary" onclick="limparFiltros()">LIMPAR FILTROS</button>
+      <button class="danger" onclick="exportarPDF()">EXPORTAR LISTA EM PDF</button>
+
+      <p id="resultadoFiltro" class="resultado-filtro"></p>
+      <p id="msgRegistros" class="info"></p>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Loja</th>
+              <th>Vendedor</th>
+              <th>Cliente</th>
+              <th>Telefone</th>
+              <th>Processo</th>
+              <th>Agendamento</th>
+              <th>Venda</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="listaRegistros"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MEU USUÁRIO -->
+    <section id="meuUsuario" class="box hidden">
+      <h2>Meu usuário</h2>
+      <p class="info">
+        Você pode alterar seu nome, login, CPF e senha.
+        Seu cargo e sua loja serão mantidos.
+      </p>
+
+      <div class="grid">
+        <div>
+          <label>Nome</label>
+          <input id="meuNome">
+        </div>
+
+        <div>
+          <label>Login</label>
+          <input id="meuLogin">
+        </div>
+
+        <div>
+          <label>Cargo</label>
+          <input id="meuCargo" disabled>
+        </div>
+
+        <div>
+          <label>Loja</label>
+          <input id="minhaLoja" disabled>
+        </div>
+
+        <div>
+          <label>CPF</label>
+          <input id="meuCpf" maxlength="14" inputmode="numeric"
+            placeholder="000.000.000-00">
+        </div>
+
+        <div>
+          <label>Nova senha (opcional)</label>
+          <input id="minhaSenha" type="password" autocomplete="new-password"
+            placeholder="Deixe em branco para manter">
+        </div>
+
+        <div>
+          <label>Senha atual (para trocar a senha)</label>
+          <input id="minhaSenhaAtual" type="password" autocomplete="current-password">
+        </div>
+      </div>
+
+      <button class="success" onclick="salvarMeuUsuario()">SALVAR MEUS DADOS</button>
+      <button class="secondary" onclick="abrirAba('painel')">VOLTAR</button>
+      <p id="msgMeuUsuario"></p>
+    </section>
+
+    <!-- USUÁRIOS -->
+    <section id="usuarios" class="hidden">
+
+      <div class="box">
+        <h2>Gerenciamento de usuários</h2>
+        <p id="permissaoUsuarios" class="info"></p>
+
+        <h3>Cadastrar usuário</h3>
+
+        <div class="grid">
+          <div>
+            <label>Nome</label>
+            <input id="novoNome">
+          </div>
+
+          <div>
+            <label>Login</label>
+            <input id="novoLogin">
+          </div>
+
+          <div>
+            <label>CPF</label>
+            <input id="novoCpf" maxlength="14" inputmode="numeric"
+              placeholder="000.000.000-00">
+          </div>
+
+          <div>
+            <label>Senha</label>
+            <input id="novaSenha" type="password" autocomplete="new-password">
+          </div>
+
+          <div id="novoCargoCampo">
+            <label>Cargo</label>
+            <select id="novoCargo">
+              <option value="Vendedor">Vendedor</option>
+              <option value="Gerente">Gerente</option>
+              <option value="Supervisor">Supervisor</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Loja</label>
+            <select id="novaLoja"></select>
+          </div>
+        </div>
+
+        <p id="infoCargoGerente" class="info hidden">
+          Como Gerente, você pode cadastrar somente usuários com cargo Vendedor.
+          O novo usuário será vinculado à sua loja.
+        </p>
+
+        <button class="success" onclick="cadastrarUsuario()">CADASTRAR USUÁRIO</button>
+        <p id="msgUsuario"></p>
+      </div>
+
+      <div id="formEditarUsuario" class="box hidden">
+        <h3>Editar usuário</h3>
+
+        <p id="infoEditarUsuario" class="info"></p>
+
+        <input id="loginOriginal" type="hidden">
+
+        <div class="grid">
+          <div>
+            <label>Nome</label>
+            <input id="editarNome">
+          </div>
+
+          <div>
+            <label>Login</label>
+            <input id="editarLogin">
+          </div>
+
+          <div id="editarCargoCampo">
+            <label>Cargo</label>
+            <select id="editarCargo">
+              <option value="Vendedor">Vendedor</option>
+              <option value="Gerente">Gerente</option>
+              <option value="Supervisor">Supervisor</option>
+            </select>
+          </div>
+
+          <div id="editarCargoFixoCampo" class="hidden">
+            <label>Cargo</label>
+            <input value="Vendedor" disabled>
+          </div>
+
+          <div>
+            <label>Loja</label>
+            <select id="editarLoja"></select>
+          </div>
+
+          <div id="editarStatusCampo">
+            <label>Status</label>
+            <select id="editarStatus">
+              <option value="true">Ativo</option>
+              <option value="false">Inativo</option>
+              <option value="pendente" disabled>Pendente (aguardando aprovação)</option>
+            </select>
+          </div>
+
+          <div>
+            <label>CPF (opcional)</label>
+            <input id="editarCpf" maxlength="14" inputmode="numeric">
+          </div>
+
+          <div>
+            <label>Nova senha (opcional)</label>
+            <input id="editarSenha" type="password" autocomplete="new-password">
+          </div>
+        </div>
+
+        <button class="success" onclick="salvarEdicaoUsuario()">SALVAR ALTERAÇÕES</button>
+        <button class="secondary" onclick="cancelarEdicaoUsuario()">CANCELAR</button>
+
+        <p id="msgEditarUsuario"></p>
+      </div>
+
+      <div class="box">
+        <h3>Usuários cadastrados</h3>
+
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Login</th>
+                <th>Cargo</th>
+                <th>Loja</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="listaUsuarios"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </section>
+</main>
+
+<!-- ===== APP MOBILE: barra superior, menu inferior e folha "Mais" (visíveis só no celular) ===== -->
+<div id="mTopbar">
+  <img id="mLogo" alt="" src="">
+  <div class="m-titulo"><strong id="mTitulo">Início</strong><small id="mSub"></small></div>
+  <button type="button" class="m-icone" id="mBtnAtualizar" aria-label="Atualizar dados" onclick="mAtualizar()">
+    <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>
+  </button>
+  <button type="button" class="m-icone" id="mBtnTema" aria-label="Alternar tema" onclick="alternarTema()">
+    <svg class="i-lua" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+</div>
+
+<nav id="mNav" aria-label="Navegação principal">
+  <button type="button" class="m-item" data-aba="painel" onclick="abrirAba('painel')">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span>
+  </button>
+  <button type="button" class="m-item" data-aba="registros" onclick="abrirRegistros()">
+    <svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Registros</span>
+  </button>
+  <button type="button" class="m-fab" data-aba="cadastro" aria-label="Nova ligação" onclick="novoRegistro()">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+  <button type="button" class="m-item" data-aba="meuUsuario" onclick="abrirMeuUsuario()">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Perfil</span>
+  </button>
+  <button type="button" class="m-item" id="mBtnMais" onclick="mAbrirSheet()">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>Mais</span>
+  </button>
+</nav>
+
+<div id="mSheet" aria-hidden="true">
+  <div class="m-fundo" onclick="mFecharSheet()"></div>
+  <div class="m-painel" role="dialog" aria-label="Mais opções">
+    <div class="m-alca"></div>
+    <div class="m-perfil"><div class="m-avatar" id="mAvatar">?</div><div><strong id="mSheetNome">Usuário</strong><small id="mSheetInfo"></small></div></div>
+    <button type="button" class="m-linha" id="mLinhaUsuarios" onclick="mFecharSheet(); abrirUsuarios()">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>Gerenciar usuários
+    </button>
+    <button type="button" class="m-linha" onclick="mFecharSheet(); mAtualizar()">
+      <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>Atualizar dados
+    </button>
+    <button type="button" class="m-linha" onclick="alternarTema()">
+      <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Alternar modo claro/escuro
+    </button>
+    <button type="button" class="m-linha sair" onclick="mFecharSheet(); if (confirm('Deseja sair da sua conta?')) sair()">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sair
+    </button>
+  </div>
+</div>
+<div id="mOffline">Sem conexão com a internet</div>
+
+<script src="js/api.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+</html>
