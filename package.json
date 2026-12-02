@@ -1,0 +1,19 @@
+{
+  "name": "conexao-odres9",
+  "version": "2.0.0",
+  "description": "Conexão Odres 9 — gestão de clientes, ligações, agendamentos e vendas",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "create-admin": "node --disable-warning=ExperimentalWarning scripts/create-admin.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.0"
+  }
+}

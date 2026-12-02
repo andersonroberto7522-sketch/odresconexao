@@ -1,0 +1,79 @@
+/* Login e cadastro: abas, painéis e indicador de força da senha */
+:root { --auth-trilho: #eef2f9; }
+html[data-theme="dark"] { --auth-trilho: #0e1626; }
+
+#login .auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 18px;
+  background: var(--m-surface-2, var(--auth-trilho));
+  border: 1px solid var(--m-line, var(--line));
+  border-radius: 14px;
+}
+#login .auth-tab,
+html.m #login .auth-tab {
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--m-muted, var(--muted));
+  font-weight: 800;
+  letter-spacing: .02em;
+  cursor: pointer;
+}
+#login .auth-tab.ativo,
+html.m #login .auth-tab.ativo {
+  background: var(--m-surface, var(--surface));
+  color: var(--m-ink, var(--ink));
+  box-shadow: 0 2px 8px rgba(25, 42, 75, .12);
+  opacity: 1;
+}
+#login .auth-painel > button { width: 100%; margin: 6px 0; }
+#login .auth-painel > label:first-child { margin-top: 0; }
+#login .auth-dica {
+  margin: 6px 0 0;
+  color: var(--m-muted, var(--muted));
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+#login .forca-senha {
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 99px;
+  background: var(--m-line, var(--line));
+  overflow: hidden;
+}
+#login .forca-senha > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: #ef4444;
+  transition: width .2s ease, background-color .2s ease;
+}
+#login .forca-senha[data-nivel="2"] > span { width: 50%; background: #f59e0b; }
+#login .forca-senha[data-nivel="3"] > span { width: 75%; background: #22c55e; }
+#login .forca-senha[data-nivel="4"] > span { width: 100%; background: #15803d; }
+#login .forca-senha[data-nivel="1"] > span { width: 25%; }
+#redefinicao { margin-top: 18px; }
+td .selo-status {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #334155;
+}
+td .selo-status.ativo { background: #dcfce7; color: #166534; }
+td .selo-status.pendente { background: #fef3c7; color: #92400e; }
+td .selo-status.inativo { background: #fee2e2; color: #991b1b; }
+html[data-theme="dark"] td .selo-status.ativo { background: #14532d; color: #bbf7d0; }
+html[data-theme="dark"] td .selo-status.pendente { background: #78350f; color: #fde68a; }
+html[data-theme="dark"] td .selo-status.inativo { background: #7f1d1d; color: #fecaca; }

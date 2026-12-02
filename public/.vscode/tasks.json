@@ -1,0 +1,7 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Iniciar (dev)", "type": "npm", "script": "dev", "isBackground": true, "problemMatcher": [] },
+    { "label": "Testes", "type": "npm", "script": "test", "problemMatcher": [] }
+  ]
+}
